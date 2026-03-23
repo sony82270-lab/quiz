@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz App</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(-45deg, #667eea, #764ba2, #4facfe, #00f2fe);
+    background-size:400% 400%;
+    animation: gradientBG 10s ease infinite;
+    overflow:hidden;
+}
+
+@keyframes gradientBG {
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.circle{
+    position:absolute;
+    border-radius:50%;
+    background:rgba(255,255,255,0.1);
+    animation: float 6s infinite ease-in-out;
+}
+
+.circle:nth-child(1){width:120px;height:120px;top:10%;left:10%;}
+.circle:nth-child(2){width:80px;height:80px;bottom:20%;right:15%;}
+.circle:nth-child(3){width:60px;height:60px;top:60%;left:20%;}
+
+@keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-20px);}
+}
+
+.container{
+    position:relative;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter: blur(12px);
+    padding:30px;
+    width:350px;
+    border-radius:15px;
+    text-align:center;
+    color:white;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    border-radius:8px;
+    background:#ff7eb3;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#ff4f91;
+}
+
+.option{
+    background:#ffffff33;
+    padding:10px;
+    margin:8px 0;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.option:hover{
+    background:#ffffff55;
+}
+
+#timer{
+    color:#ffd700;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="circle"></div>
+<div class="circle"></div>
+<div class="circle"></div>
+
+<div class="container">
+
+    <!-- LOGIN -->
+    <div id="loginPage">
+        <h2>Welcome</h2>
+        <p>Start Your Quiz</p>
+
+        <input type="text" id="name" placeholder="Enter Name">
+       
+
+        <button onclick="startQuiz()">Start Quiz</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quizPage" style="display:none;">
+        <div id="timer">Time: 10</div>
+        <h3 id="question"></h3>
+        <div id="options"></div>
+        <button onclick="nextQuestion()">Next</button>
+    </div>
+
+</div>
+
+<script>
+const quiz = [
+{q:"What is HTML?", o:["Language","Markup Language","Tool","OS"], a:1},
+{q:"CSS stands for?", o:["Color","Cascading Style Sheets","Creative","Computer"], a:1},
+{q:"JS is used for?", o:["Style","Structure","Functionality","Data"], a:2},
+{q:"<p> tag is for?", o:["Heading","Paragraph","Link","Image"], a:1},
+{q:"Which is programming language?", o:["HTML","CSS","Java","XML"], a:2},
+{q:"CSS used for?", o:["Logic","Design","Server","Data"], a:1},
+{q:"ID symbol?", o:["#",".","*","@"], a:0},
+{q:"Frontend language?", o:["Java","Python","HTML","C"], a:2},
+{q:"<h1> is?", o:["Paragraph","Heading","Image","Link"], a:1},
+{q:"JS runs in?", o:["Browser","Database","Server","File"], a:0}
+];
+
+let current = 0;
+let score = 0;
+let selected = null;
+let time = 10;
+let timerInterval;
+let studentName = "";
+let rollNumber = "";
+
+function startQuiz(){
+    studentName = document.getElementById("name").value;
+    rollNumber = document.getElementById("roll").value;
+
+    if(studentName === "" || rollNumber === ""){
+        alert("Enter all details!");
+        return;
+    }
+
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("quizPage").style.display = "block";
+
+    loadQuestion();
+    startTimer();
+}
+
+function loadQuestion(){
+    let q = quiz[current];
+    document.getElementById("question").innerText = q.q;
+
+    let optionsHTML = "";
+    q.o.forEach((opt, i)=>{
+        optionsHTML += `<div class="option" onclick="selectOption(${i}, this)">${opt}</div>`;
+    });
+
+    document.getElementById("options").innerHTML = optionsHTML;
+    resetTimer();
+}
+
+function selectOption(i, el){
+    selected = i;
+    document.querySelectorAll(".option").forEach(o=>o.style.background="#ffffff33");
+    el.style.background="#a5d6a7";
+}
+
+function nextQuestion(){
+    checkAnswer();
+}
+
+function checkAnswer(){
+    if(selected === quiz[current].a){
+        score++;
+    }
+
+    current++;
+    selected = null;
+
+    if(current < quiz.length){
+        loadQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function startTimer(){
+    timerInterval = setInterval(()=>{
+        time--;
+        document.getElementById("timer").innerText = "Time: " + time;
+
+        if(time === 0){
+            checkAnswer();
+        }
+    },1000);
+}
+
+function resetTimer(){
+    time = 15;
+}
+
+function showResult(){
+    clearInterval(timerInterval);
+    document.querySelector(".container").innerHTML =
+        `<h2>Quiz Completed 🎉</h2>
+         <p>Name: ${studentName}</p>
+         <p>Roll No: ${rollNumber}</p>
+         <p>Your Score: ${score}/${quiz.length}</p>`;
+}
+</script>
+
+</body>
+</html>
